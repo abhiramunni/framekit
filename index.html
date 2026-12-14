@@ -455,3 +455,85 @@ function defaults(){return{
   frames:[{w:50,h:70},{w:40,h:50},{w:30,h:40},{w:30,h:40},{w:21,h:30}],
   selected:0,
   pxW:4032,pxH:3024,printSize:"30x40",
+  artW:30,artH:40,matW:5,frameW:2,qty:1,
+  rateFrame:450,rateGlass:900,rateMat:600,rateBack:300,
+  hangH:70,hangCentre:145,hangInset:4,sofaH:85,
+  checks:[false,false,false,false,false,false],
+  saved:[{name:"Sample — hallway trio",sample:true,wallW:220,wallH:260,centre:145,gap:5,mode:"row",
+          frames:[{w:30,h:40},{w:40,h:50},{w:30,h:40}]}]
+}}
+var state=defaults();
+try{var raw=localStorage.getItem(KEY);if(raw){var parsed=JSON.parse(raw);if(parsed&&typeof parsed==="object"){var d=defaults();for(var k in d){if(parsed[k]!==undefined)state[k]=parsed[k]}}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function num(v,f){var n=parseFloat(v);return isFinite(n)?n:f}
+function n1(v){return String(Math.round(v*10)/10)}
+function n2(v){return v.toFixed(2)}
+function money(v){return "₹"+Math.round(v).toLocaleString("en-IN")}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+/* ---------- intro ---------- */
+var titleEl=$("#introTitle");
+"FrameKit".split("").forEach(function(ch,i){var s=document.createElement("span");s.textContent=ch;s.style.animationDelay=(0.25+i*0.07)+"s";titleEl.appendChild(s)});
+var intro=$("#intro"),introTimer=null;
+function hideIntro(){if(introTimer)clearTimeout(introTimer);intro.classList.add("hide")}
+if(state.seen){intro.classList.add("quick");introTimer=setTimeout(hideIntro,1050)}
+else{introTimer=setTimeout(hideIntro,2450)}
+state.seen=true;save();
+intro.addEventListener("click",hideIntro);
+intro.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "||e.key==="Escape")hideIntro()});
+/* ---------- coach ---------- */
+var TIPS=[
+ {t:"Tip 1 of 3 — Start with the wall",b:"Type your wall width, then tap frame sizes to add them. The drawing is to scale, sofa and all, so trust your eyes here."},
+ {t:"Tip 2 of 3 — The dashed line is eye level",b:"Galleries hang art with its centre at 145 cm. Keep the arrangement centred on that line and it will feel right standing or sitting."},
+ {t:"Tip 3 of 3 — Mark nails before drilling",b:"The nail list gives an across-and-up measurement for every frame. Tape each mark, step back, look — then drill once."}
+];
+var coachStep=0;
+function renderCoach(){
+  $("#coach").hidden=!!state.coachDone;
+  $("#coachTitle").textContent=TIPS[coachStep].t;
+  $("#coachBody").textContent=TIPS[coachStep].b;
+  $$("#coachDots i").forEach(function(dot,i){dot.classList.toggle("on",i===coachStep)});
+  $("#coachNext").textContent=coachStep===TIPS.length-1?"Done":"Next";
+}
+$("#coachNext").addEventListener("click",function(){
+  if(coachStep<TIPS.length-1){coachStep++;renderCoach()}
+  else{state.coachDone=true;save();renderCoach()}
+});
+$("#coachSkip").addEventListener("click",function(){state.coachDone=true;save();renderCoach()});
+$("#showTips").addEventListener("click",function(){coachStep=0;state.coachDone=false;save();renderCoach();try{$("#coach").scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}});
+/* ---------- wall planner ---------- */
+var ART=["linear-gradient(150deg,#e9b98a,#c05f3c)","linear-gradient(150deg,#f3e2c2,#d99a3d)","linear-gradient(150deg,#d8b48f,#8a5a34)","linear-gradient(150deg,#f7ead2,#b98a55)","linear-gradient(150deg,#e8c39a,#a9712f)","linear-gradient(150deg,#efe0c4,#c98a4b)"];
+var MODE_NOTES={
+ row:"Row: one line, centres aligned. Calm and classic above a sofa or sideboard.",
+ grid:"Grid: neat rows and columns. Best when frames share sizes — orderly and modern.",
+ salon:"Salon: two staggered rows, gallery-style. Forgiving of mixed sizes and shapes."
+};
+var lastLayout=null;
+function computeLayout(){
+  var frames=state.frames,gap=num(state.gap,6),n=frames.length;
+  if(!n)return{W:0,H:0,items:[],leftMargin:num(state.wallW,300)/2};
+  var idx=frames.map(function(_,i){return i}),rows=[];
+  if(state.mode==="grid"){
+    var cols=Math.ceil(Math.sqrt(n));
+    for(var i=0;i<n;i+=cols)rows.push(idx.slice(i,i+cols));
+  }else if(state.mode==="salon"&&n>1){
+    var top=Math.ceil(n/2);rows=[idx.slice(0,top),idx.slice(top)];
+  }else{rows=[idx]}
+  var rowDims=rows.map(function(row){
+    var w=0,h=0;
+    row.forEach(function(fi,j){w+=frames[fi].w+(j?gap:0);h=Math.max(h,frames[fi].h)});
+    return{w:w,h:h};
+  });
+  var totalH=rowDims.reduce(function(s,r){return s+r.h},0)+gap*(rows.length-1);
+  var items=[],yTop=0,minX=Infinity,maxX=-Infinity;
+  rows.forEach(function(row,r){
+    var x=-rowDims[r].w/2+((state.mode==="salon"&&r===1)?gap/2:0);
+    row.forEach(function(fi){
+      var f=frames[fi];
+      var it={i:fi,w:f.w,h:f.h,x:x,y:yTop+(rowDims[r].h-f.h)/2};
+      items.push(it);minX=Math.min(minX,it.x);maxX=Math.max(maxX,it.x+f.w);
+      x+=f.w+gap;
+    });
+    yTop+=rowDims[r].h+gap;
+  });
+  var W=maxX-minX;
+  items.forEach(function(it){it.x-=minX});
