@@ -537,3 +537,85 @@ function computeLayout(){
   });
   var W=maxX-minX;
   items.forEach(function(it){it.x-=minX});
+  return{W:W,H:totalH,items:items,leftMargin:(num(state.wallW,300)-W)/2};
+}
+function renderWall(){
+  var wallW=Math.max(40,num(state.wallW,300)),wallH=Math.max(80,num(state.wallH,270)),centre=num(state.centre,145);
+  var lay=computeLayout();lastLayout=lay;
+  var wall=$("#wall");
+  wall.style.aspectRatio=wallW+" / "+wallH;
+  var line=$("#centreLine");
+  line.style.bottom=(centre/wallH*100)+"%";
+  $("#centreLabel").textContent="centre "+n1(centre)+" cm";
+  var sofa=$("#sofaSvg");
+  sofa.setAttribute("preserveAspectRatio","none");
+  sofa.style.width=Math.min(88,180/wallW*100)+"%";
+  sofa.style.height=(Math.max(0,num(state.sofaH,85))/wallH*100)+"%";
+  $$("#wall .wallFrameEl, #wall .wallEmpty").forEach(function(el){el.remove()});
+  if(!lay.items.length){
+    var empty=document.createElement("div");empty.className="wallEmpty";
+    empty.textContent="Your wall is empty — tap a frame size to add the first one.";
+    wall.appendChild(empty);
+  }
+  lay.items.forEach(function(it){
+    var leftCm=lay.leftMargin+it.x;
+    var topCm=centre+lay.H/2-it.y;
+    it.leftCm=leftCm;it.topCm=topCm;it.bottomCm=topCm-it.h;
+    it.nailX=leftCm+it.w/2;it.nailY=topCm-4;
+    var el=document.createElement("div");
+    el.className="wallFrameEl"+(it.i===state.selected?" sel":"");
+    el.dataset.index=it.i;
+    el.setAttribute("role","button");
+    el.setAttribute("aria-label","Frame "+(it.i+1)+", "+it.w+" by "+it.h+" centimetres. Tap to select.");
+    el.style.left=(leftCm/wallW*100)+"%";
+    el.style.width=(it.w/wallW*100)+"%";
+    el.style.bottom=(it.bottomCm/wallH*100)+"%";
+    el.style.height=(it.h/wallH*100)+"%";
+    el.innerHTML='<div class="mat"><div class="art" style="background:'+ART[it.i%ART.length]+'"><span>'+it.w+" × "+it.h+"</span></div></div>";
+    el.addEventListener("click",function(){state.selected=it.i;save();renderWall()});
+    wall.appendChild(el);
+  });
+  $("#wallScaleNote").textContent="Drawn to scale: wall "+n1(wallW)+" × "+n1(wallH)+" cm";
+  var area=state.frames.reduce(function(s,f){return s+f.w*f.h},0);
+  var cover=wallW*wallH?area/(wallW*wallH)*100:0;
+  $("#stCount").textContent=state.frames.length;
+  $("#stSize").textContent=n1(lay.W)+" × "+n1(lay.H);
+  $("#stCover").textContent=n1(cover)+"%";
+  $("#stMargin").textContent=n1(lay.leftMargin)+" cm";
+  $("#statFrames").textContent=state.frames.length;
+  $("#gapVal").textContent=n1(num(state.gap,6));
+  $("#modeNote").textContent=MODE_NOTES[state.mode]||MODE_NOTES.row;
+  $$("#modeSeg button").forEach(function(b){b.classList.toggle("on",b.dataset.mode===state.mode)});
+  var sel=state.frames[state.selected];
+  $("#selInfo").textContent=sel?("Selected: frame "+(state.selected+1)+" — "+sel.w+" × "+sel.h+" cm. Rotate swaps it between portrait and landscape."):"No frame selected. Tap a frame on the wall, or add one above.";
+  var verdict=$("#wallVerdict");
+  if(!state.frames.length){verdict.className="verdict warn";verdict.textContent="Add a frame to see whether the arrangement fits your wall."}
+  else if(lay.W>wallW){verdict.className="verdict bad";verdict.textContent="Does not fit: the arrangement is "+n1(lay.W)+" cm wide but the wall is "+n1(wallW)+" cm. Remove a frame, shrink sizes, or try Grid or Salon."}
+  else if(lay.W>wallW*0.9){verdict.className="verdict warn";verdict.textContent="Too wide for comfort: "+n1(lay.W)+" cm on a "+n1(wallW)+" cm wall leaves only "+n1(lay.leftMargin)+" cm each side. It fits, but it will feel crowded."}
+  else{verdict.className="verdict ok";verdict.textContent="Fits nicely: "+n1(lay.W)+" × "+n1(lay.H)+" cm, centred with "+n1(lay.leftMargin)+" cm to spare on each side and its middle at "+n1(centre)+" cm."}
+  var list=$("#nailList");list.innerHTML="";
+  if(!lay.items.length){list.innerHTML="<li><span>No frames yet — nail positions will appear here.</span></li>"}
+  lay.items.slice().sort(function(a,b){return a.i-b.i}).forEach(function(it){
+    var li=document.createElement("li");
+    li.innerHTML="<b>Frame "+(it.i+1)+" · "+it.w+" × "+it.h+"</b><span>across "+n1(it.nailX)+" cm · up "+n1(it.nailY)+" cm</span>";
+    list.appendChild(li);
+  });
+}
+var PRESETS=[[21,30],[30,40],[40,50],[50,70],[60,90],[30,30]];
+PRESETS.forEach(function(p){
+  var b=document.createElement("button");b.type="button";
+  b.textContent=p[0]+" × "+p[1]+(p[0]===p[1]?" square":"");
+  b.dataset.w=p[0];b.dataset.h=p[1];
+  b.addEventListener("click",function(){
+    state.frames.push({w:p[0],h:p[1]});state.selected=state.frames.length-1;save();renderWall();
+  });
+  $("#presetBtns").appendChild(b);
+});
+$$("#modeSeg button").forEach(function(b){
+  b.addEventListener("click",function(){state.mode=b.dataset.mode;save();renderWall()});
+});
+$("#rotateBtn").addEventListener("click",function(){
+  var f=state.frames[state.selected];if(!f)return;
+  var t=f.w;f.w=f.h;f.h=t;save();renderWall();
+});
+$("#removeBtn").addEventListener("click",function(){
