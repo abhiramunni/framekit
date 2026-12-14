@@ -148,3 +148,76 @@ input[type=range]{accent-color:var(--bronze);width:100%}
 #copyOut{width:100%;min-height:110px;margin-top:14px;border:1px solid var(--line);border-radius:13px;padding:12px;background:#fffdf7;font-size:.88rem}
 #copyOut[hidden]{display:none}
 .guides{display:flex;flex-direction:column;gap:12px;max-width:860px}
+.guide{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.guide>button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:14px;background:none;border:0;padding:17px 20px;font-family:Fraunces,serif;font-size:1.12rem;font-weight:650;text-align:left}
+.guide .chev{flex:none;transition:transform .3s;color:var(--bronze)}
+.guide.open .chev{transform:rotate(180deg)}
+.guideBody{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.guide.open .guideBody{max-height:340px}
+.guideBody p{padding:0 20px 19px;color:var(--ink2)}
+footer{margin-top:64px;border-top:1px solid var(--line);background:var(--paper2)}
+.footIn{padding:34px 0 44px;display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between}
+.footIn p{color:var(--ink2);font-size:.92rem;max-width:560px}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s ease}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:900px){.studio{grid-template-columns:1fr}.wallCol{position:static}.cards{grid-template-columns:1fr}.navLinks{display:none}}
+@media(max-width:520px){.grid3{grid-template-columns:1fr 1fr}.heroIn{padding:44px 0 42px}.stats{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="intro" role="button" aria-label="Skip intro" tabindex="0">
+  <div class="introFrames" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div id="introTitle" aria-label="FrameKit"></div>
+  <p class="introSub">Plan the wall. Mark the nails. Hang it straight.</p>
+  <div class="introBar" aria-hidden="true"><i></i></div>
+  <p class="introSkip">Tap anywhere to skip</p>
+</div>
+<header><div class="wrap nav">
+  <a class="logo" href="#top" aria-label="FrameKit home">
+    <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="7" width="27" height="34" rx="2" fill="none" stroke="#a9712f" stroke-width="4"/><rect x="25" y="16" width="19" height="25" rx="2" fill="#f3e8d5" stroke="#c05f3c" stroke-width="4"/><circle cx="17" cy="24" r="5" fill="#d99a3d"/></svg>
+    FrameKit
+  </a>
+  <nav class="navLinks" aria-label="Sections">
+    <a href="#studio">Wall planner</a><a href="#print">Print checker</a><a href="#cost">Frame cost</a><a href="#hang">Hang it right</a><a href="#saved">Saved walls</a><a href="#guides">Guides</a>
+  </nav>
+</div></header>
+<div class="hero" id="top">
+  <img class="heroImg" src="framekit-hero.webp" alt="Warm gallery wall with framed art above a sofa" onerror="this.style.display='none'">
+  <div class="heroShade"></div>
+  <div class="wrap heroIn">
+    <p class="eyebrow">Gallery wall studio</p>
+    <h1>Hang pictures straight, first time.</h1>
+    <p>FrameKit draws your wall to scale, shows exactly where each nail goes, checks print sharpness, and prices the frame and mat — before you drill.</p>
+    <div class="heroBtns">
+      <a class="btn" href="#studio">Plan my wall</a>
+      <button class="btn ghost" id="showTips" type="button">Show the 3 quick tips</button>
+    </div>
+    <div class="heroStats">
+      <div class="hstat"><b id="statFrames">5</b><span>frames on your wall</span></div>
+      <div class="hstat"><b>145 cm</b><span>ideal centre height</span></div>
+      <div class="hstat"><b id="statSaved">1</b><span>saved wall plans</span></div>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+  <div class="coach" id="coach" hidden>
+    <div class="coachText"><b id="coachTitle">Tip 1 of 3</b><p id="coachBody"></p></div>
+    <div class="coachDots" id="coachDots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="coachBtns">
+      <button class="btn ghost small" id="coachSkip" type="button">Skip tips</button>
+      <button class="btn small" id="coachNext" type="button">Next</button>
+    </div>
+  </div>
+</div>
+<section id="studio"><div class="wrap">
+  <div class="secHead reveal">
+    <p class="eyebrow">Step 1 · The wall canvas</p>
+    <h2>Your wall, drawn to scale</h2>
+    <p>The big picture is your real wall, shrunk to fit the screen — frames, gaps, sofa and dashed centre line all in proportion. If it looks balanced here, it will at home. Tap a frame to select it.</p>
+  </div>
+  <div class="studio">
+    <div class="wallCol reveal">
+      <div class="wallFrame">
+        <div id="wall" aria-label="Scaled drawing of your wall with frames">
+          <div class="centreLine" id="centreLine"><span id="centreLabel">centre 145 cm</span></div>
