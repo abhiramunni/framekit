@@ -293,3 +293,80 @@ footer{margin-top:64px;border-top:1px solid var(--line);background:var(--paper2)
       <div class="grid2">
         <div class="field"><label for="pxW">Photo width px</label><input id="pxW" type="number" min="100" step="1"></div>
         <div class="field"><label for="pxH">Photo height px</label><input id="pxH" type="number" min="100" step="1"></div>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label for="printSize">Print size (width × height)</label>
+        <select id="printSize">
+          <option value="10x15">10 × 15 cm — postcard</option>
+          <option value="13x18">13 × 18 cm — desk frame</option>
+          <option value="21x30">21 × 30 cm — A4-ish</option>
+          <option value="30x40">30 × 40 cm — classic wall size</option>
+          <option value="50x70">50 × 70 cm — statement piece</option>
+        </select>
+        <small>Portrait sizes shown. For a landscape photo, turn the frame sideways — the sharpness maths is the same.</small>
+      </div>
+      <div class="resultBox">
+        <div class="bigNum"><span id="dpiNum">192</span> <small>DPI at this size</small></div>
+        <p><b id="dpiVerdict"></b> <span id="dpiNote"></span></p>
+      </div>
+    </div>
+    <div class="panel reveal">
+      <h3>How big can you go?</h3>
+      <p class="helper">The largest print this photo can make at two quality levels, keeping its full shape with no cropping.</p>
+      <div class="stats">
+        <div class="stat"><b id="max300">34.1 × 25.6</b><span>cm at 300 DPI, gallery sharp</span></div>
+        <div class="stat"><b id="max150">68.3 × 51.2</b><span>cm at 150 DPI, good on a wall</span></div>
+      </div>
+      <div class="resultBox">
+        <p style="margin:0"><b>Cropping note.</b> <span id="cropNote"></span></p>
+      </div>
+      <p class="helper" style="margin:14px 0 0">Tip: if the verdict is soft, either print one size smaller, pick a sharper photo, or add a wide mat — a smaller print in a bigger frame looks deliberate and costs less.</p>
+    </div>
+  </div>
+</div></section>
+<section id="cost"><div class="wrap">
+  <div class="secHead reveal">
+    <p class="eyebrow">Step 3 · Frame and mat cost</p>
+    <h2>What will the framing cost?</h2>
+    <p>A mat is the flat border inside the frame that keeps art off the glass. This estimates materials — moulding by the metre, glass, mat and backing by area. Edit rates to match your framer.</p>
+  </div>
+  <div class="cards">
+    <div class="panel reveal">
+      <h3>Sizes</h3>
+      <p class="helper">Art size is your print. Mat width is the visible border on each side. Frame width is the moulding's face width.</p>
+      <div class="grid2">
+        <div class="field"><label for="artW">Art width cm</label><input id="artW" type="number" min="5" step="0.5"></div>
+        <div class="field"><label for="artH">Art height cm</label><input id="artH" type="number" min="5" step="0.5"></div>
+        <div class="field"><label for="matW">Mat width cm</label><input id="matW" type="number" min="0" step="0.5"><small>5 cm is a classic border</small></div>
+        <div class="field"><label for="frameW">Frame width cm</label><input id="frameW" type="number" min="0.5" step="0.5"></div>
+        <div class="field"><label for="qty">How many frames</label><input id="qty" type="number" min="1" max="99" step="1"></div>
+      </div>
+      <h3 style="margin-top:20px">Rates (₹, editable)</h3>
+      <p class="helper">Starting points for a typical Indian framing shop. Your framer may charge by the foot for moulding — 1 metre is about 3.28 feet.</p>
+      <div class="grid2">
+        <div class="field"><label for="rateFrame">Frame ₹ per metre</label><input id="rateFrame" type="number" min="0" step="10"></div>
+        <div class="field"><label for="rateGlass">Glass ₹ per m²</label><input id="rateGlass" type="number" min="0" step="10"></div>
+        <div class="field"><label for="rateMat">Mat board ₹ per m²</label><input id="rateMat" type="number" min="0" step="10"></div>
+        <div class="field"><label for="rateBack">Backing ₹ per m²</label><input id="rateBack" type="number" min="0" step="10"></div>
+      </div>
+    </div>
+    <div class="panel reveal">
+      <h3>Breakdown</h3>
+      <p class="helper" id="costDims"></p>
+      <ul class="breakdown" id="costList"></ul>
+      <div class="resultBox">
+        <div class="bigNum" id="costTotal">₹1,242</div>
+        <p id="costNote"></p>
+      </div>
+      <p class="helper" style="margin:14px 0 0">Materials estimate only — labour, hooks and hanging wire may be extra. Always confirm the final quote and outer size with the framer before they cut.</p>
+    </div>
+  </div>
+</div></section>
+<section id="hang"><div class="wrap">
+  <div class="secHead reveal">
+    <p class="eyebrow">Step 4 · Hang it right</p>
+    <h2>One frame, hung perfectly</h2>
+    <p>The classic mistake is hanging art too high, avoiding the furniture. The frame's middle should sit near eye level — about 145 cm — and just 20–25 cm above a sofa back.</p>
+  </div>
+  <div class="cards">
+    <div class="panel reveal">
