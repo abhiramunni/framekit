@@ -619,3 +619,70 @@ $("#rotateBtn").addEventListener("click",function(){
   var t=f.w;f.w=f.h;f.h=t;save();renderWall();
 });
 $("#removeBtn").addEventListener("click",function(){
+  if(!state.frames[state.selected])return;
+  state.frames.splice(state.selected,1);
+  state.selected=Math.max(0,Math.min(state.selected,state.frames.length-1));
+  save();renderWall();
+});
+$("#clearBtn").addEventListener("click",function(){state.frames=[];state.selected=0;save();renderWall()});
+/* ---------- print checker ---------- */
+function renderPrint(){
+  var pxW=Math.max(1,num(state.pxW,4032)),pxH=Math.max(1,num(state.pxH,3024));
+  var parts=String(state.printSize).split("x"),pw=num(parts[0],30),ph=num(parts[1],40);
+  var dpi=Math.round(Math.min(pxW/(pw/2.54),pxH/(ph/2.54)));
+  $("#dpiNum").textContent=dpi;
+  var verdict,note;
+  if(dpi>=300){verdict="Gallery sharp.";note="At 300 DPI or more, even close inspection stays crisp. Print with confidence."}
+  else if(dpi>=200){verdict="Sharp.";note="Between 200 and 299 DPI looks crisp at normal viewing distance. A great wall print."}
+  else if(dpi>=150){verdict="Good from a step back.";note="Between 150 and 199 DPI is a little soft up close, but on a wall, viewed from a metre or two, it looks good."}
+  else if(dpi>=100){verdict="A bit soft.";note="Between 100 and 149 DPI will look fuzzy up close. Consider one size smaller, or hang it where people stand back."}
+  else{verdict="Too small for this size.";note="Under 100 DPI will look blurry. Print much smaller or find a higher-resolution photo."}
+  $("#dpiVerdict").textContent=verdict;$("#dpiNote").textContent=note;
+  $("#max300").textContent=n1(pxW/300*2.54)+" × "+n1(pxH/300*2.54);
+  $("#max150").textContent=n1(pxW/150*2.54)+" × "+n1(pxH/150*2.54);
+  var photoAspect=pxW/pxH,printAspect=pw/ph,crop;
+  if(photoAspect>printAspect)crop=(1-printAspect/photoAspect)*100;
+  else crop=(1-photoAspect/printAspect)*100;
+  $("#cropNote").textContent="Your photo's shape ("+n1(photoAspect)+" to 1) differs from this print's shape ("+n1(printAspect)+" to 1), so filling the print would crop about "+n1(crop)+"% of the photo. Keep faces and key details away from the cropped edges, or choose a print shape closer to the photo.";
+}
+/* ---------- frame and mat cost ---------- */
+function renderCost(){
+  var artW=num(state.artW,30),artH=num(state.artH,40),mat=num(state.matW,5),fw=num(state.frameW,2);
+  var qty=Math.max(1,Math.round(num(state.qty,1)));
+  var outerW=artW+2*mat+2*fw,outerH=artH+2*mat+2*fw;
+  var glassW=artW+2*mat,glassH=artH+2*mat;
+  var mouldM=2*(outerW+outerH)/100;
+  var glassM2=glassW*glassH/10000,matM2=glassM2,backM2=glassM2;
+  var rows=[
+    ["Frame moulding",n2(mouldM)+" m × "+money(num(state.rateFrame,450))+"/m",mouldM*num(state.rateFrame,450)],
+    ["Glass",n2(glassM2)+" m² × "+money(num(state.rateGlass,900))+"/m²",glassM2*num(state.rateGlass,900)],
+    ["Mat board",n2(matM2)+" m² × "+money(num(state.rateMat,600))+"/m²",matM2*num(state.rateMat,600)],
+    ["Backing board",n2(backM2)+" m² × "+money(num(state.rateBack,300))+"/m²",backM2*num(state.rateBack,300)]
+  ];
+  var per=rows.reduce(function(s,r){return s+r[2]},0);
+  $("#costDims").textContent="Outer frame "+n1(outerW)+" × "+n1(outerH)+" cm · glass "+n1(glassW)+" × "+n1(glassH)+" cm · moulding needed "+n2(mouldM)+" m per frame (add a little for mitre cuts).";
+  var list=$("#costList");list.innerHTML="";
+  rows.forEach(function(r){
+    var li=document.createElement("li");
+    li.innerHTML="<span>"+r[0]+"<br><small>"+r[1]+"</small></span><b>"+money(r[2])+"</b>";
+    list.appendChild(li);
+  });
+  var li=document.createElement("li");li.className="total";
+  li.innerHTML="<span>Per frame</span><b>"+money(per)+"</b>";list.appendChild(li);
+  $("#costTotal").textContent=money(per*qty);
+  $("#costNote").textContent=qty>1?("Total for "+qty+" frames at "+money(per)+" each, materials only."):("Total for 1 frame, materials only. Increase the quantity to price a whole gallery wall.");
+}
+/* ---------- hang it right ---------- */
+var CHECKS=[
+ ["Measure and mark the centre","145 cm from the floor is the gallery standard. Mark it lightly in pencil."],
+ ["Tape the frame outline","Painter's tape at the frame's true size. Live with it for an hour if unsure."],
+ ["Check the sofa gap","Aim for 20–25 cm between sofa back and the frame's bottom edge."],
+ ["Find the right fixing","Brick or concrete needs a wall plug; drywall needs a proper anchor. Match the frame's weight."],
+ ["Drill, plug, then hook","Drill level, tap the plug flush, and leave the hook or nail angled slightly up."],
+ ["Hang, level, step back","Use a spirit level or phone level app, adjust the wire, then judge from across the room."]
+];
+function renderHang(){
+  var h=num(state.hangH,70),centre=num(state.hangCentre,145),inset=num(state.hangInset,4),sofa=num(state.sofaH,85);
+  var nail=centre+h/2-inset,top=centre+h/2,bottom=centre-h/2,gap=bottom-sofa;
+  $("#nailHeight").textContent=n1(nail);
+  $("#topEdge").textContent=n1(top)+" cm";
