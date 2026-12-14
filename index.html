@@ -686,3 +686,77 @@ function renderHang(){
   var nail=centre+h/2-inset,top=centre+h/2,bottom=centre-h/2,gap=bottom-sofa;
   $("#nailHeight").textContent=n1(nail);
   $("#topEdge").textContent=n1(top)+" cm";
+  $("#bottomEdge").textContent=n1(bottom)+" cm";
+  $("#sofaGap").textContent=n1(gap)+" cm";
+  var verdict,note;
+  if(gap<0){verdict="Overlaps sofa";note="The frame's bottom edge is below the sofa back. Raise the centre or choose a shorter frame."}
+  else if(gap<20){verdict="A bit tight";note="Less than 20 cm above the sofa can look cramped and risks knocks from heads. Nudge the centre up a little if eye level allows."}
+  else if(gap<=25){verdict="Ideal";note="Mark "+n1(nail)+" cm from the floor, drill there, and the frame will sit with its centre at "+n1(centre)+" cm — eye level, with a calm "+n1(gap)+" cm of air above the sofa."}
+  else{verdict="Floats high";note="More than 25 cm above the sofa and the frame starts to float away from the furniture. Lower the centre towards 145 cm."}
+  $("#sofaVerdict").textContent=verdict;
+  $("#hangNote").textContent=note;
+}
+function renderChecks(){
+  var wrap=$("#checkList");wrap.innerHTML="";
+  var done=0;
+  CHECKS.forEach(function(c,i){
+    if(state.checks[i])done++;
+    var b=document.createElement("button");b.type="button";
+    b.className="check"+(state.checks[i]?" done":"");
+    b.setAttribute("aria-pressed",state.checks[i]?"true":"false");
+    b.innerHTML='<span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span><span class="checkLabel">'+c[0]+"</span><small>"+c[1]+"</small></span>";
+    b.addEventListener("click",function(){state.checks[i]=!state.checks[i];save();renderChecks()});
+    wrap.appendChild(b);
+  });
+  $("#checkText").textContent=done+" of "+CHECKS.length+" done"+(done===CHECKS.length?" — ready to hang.":"");
+  $("#checkBar").style.width=(done/CHECKS.length*100)+"%";
+}
+/* ---------- saved walls ---------- */
+function renderSaved(){
+  var list=$("#savedList");list.innerHTML="";
+  $("#statSaved").textContent=state.saved.length;
+  if(!state.saved.length){
+    list.innerHTML="<li><span class='grow'>No saved walls yet. Plan one above and save it here.</span></li>";return;
+  }
+  state.saved.forEach(function(s,i){
+    var li=document.createElement("li");
+    li.innerHTML="<span class='grow'><b>"+esc(s.name)+"</b>"+(s.sample?"<span class='tag'>Sample</span>":"")+"<small>"+s.frames.length+" frames · "+esc(s.mode)+" · wall "+s.wallW+" × "+s.wallH+" cm · gap "+s.gap+" cm</small></span>";
+    var load=document.createElement("button");load.type="button";load.className="btn small ghost";load.textContent="Load";
+    load.addEventListener("click",function(){
+      state.frames=s.frames.map(function(f){return{w:f.w,h:f.h}});
+      state.mode=s.mode;state.gap=s.gap;state.wallW=s.wallW;state.wallH=s.wallH;state.centre=s.centre;
+      state.selected=0;save();syncInputs();renderWall();
+      $("#saveMsg").textContent="Loaded “"+s.name+"”. Scroll up to see it on the wall.";
+    });
+    var del=document.createElement("button");del.type="button";del.className="btn small danger";del.textContent="Delete";
+    del.addEventListener("click",function(){
+      state.saved.splice(i,1);save();renderSaved();
+      $("#saveMsg").textContent="Deleted “"+s.name+"”.";
+    });
+    li.appendChild(load);li.appendChild(del);list.appendChild(li);
+  });
+}
+$("#saveBtn").addEventListener("click",function(){
+  var name=$("#saveName").value.trim()||("My wall "+(state.saved.length+1));
+  state.saved.push({name:name,sample:false,wallW:num(state.wallW,300),wallH:num(state.wallH,270),
+    centre:num(state.centre,145),gap:num(state.gap,6),mode:state.mode,
+    frames:state.frames.map(function(f){return{w:f.w,h:f.h}})});
+  save();renderSaved();$("#saveName").value="";
+  $("#saveMsg").textContent="Saved “"+name+"” with "+state.frames.length+" frames.";
+});
+$("#removeSamples").addEventListener("click",function(){
+  var before=state.saved.length;
+  state.saved=state.saved.filter(function(s){return!s.sample});
+  save();renderSaved();
+  $("#saveMsg").textContent=before>state.saved.length?"Sample removed. Your own saved walls are untouched.":"No samples to remove.";
+});
+function planText(){
+  var lay=lastLayout||computeLayout();
+  var lines=["FrameKit wall plan",
+    "Wall: "+n1(num(state.wallW,300))+" × "+n1(num(state.wallH,270))+" cm · centre height "+n1(num(state.centre,145))+" cm · gap "+n1(num(state.gap,6))+" cm · style "+state.mode,
+    "Arrangement: "+n1(lay.W)+" × "+n1(lay.H)+" cm · left margin "+n1(lay.leftMargin)+" cm · "+state.frames.length+" frames",
+    "Nails (measure across from the left wall edge, then up from the floor):"];
+  lay.items.slice().sort(function(a,b){return a.i-b.i}).forEach(function(it){
+    lines.push("Frame "+(it.i+1)+" ("+it.w+" × "+it.h+" cm): across "+n1(it.nailX)+" cm, up "+n1(it.nailY)+" cm");
+  });
+  lines.push("Measure twice, drill once.");
