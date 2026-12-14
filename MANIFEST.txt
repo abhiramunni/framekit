@@ -1,0 +1,19 @@
+FrameKit — file manifest
+
+index.html — FrameKit single-file web app (wall planner, print checker, frame cost, hang guide, saved walls, guides) (58501 bytes)
+framekit-hero.webp — Hero photograph — warm gallery wall (Ken Burns drift in app) (43186 bytes)
+framekit-flatlay.webp — Hang-it-right section photograph — framing flat lay (35672 bytes)
+favicon.svg — Frame mark favicon (364 bytes)
+404.html — Styled not-found page (1041 bytes)
+README.md — Features, hand-checked examples, privacy and disclaimer (5866 bytes)
+LICENSE — MIT license (1069 bytes)
+CHANGELOG.md — Release history (834 bytes)
+CONTRIBUTING.md — Contribution guide (1076 bytes)
+MANIFEST.txt — This file list
+robots.txt — Crawler policy (23 bytes)
+.nojekyll — GitHub Pages: serve files as-is
+.gitignore — Ignored local files (41 bytes)
+qa-test.js — Headless jsdom QA suite (102 assertions) (10485 bytes)
+
+pubchunks/p01.txt … p12.txt — index.html split into 12 parts for publishing;
+concatenating them in order reproduces index.html byte for byte.
