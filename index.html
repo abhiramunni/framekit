@@ -221,3 +221,75 @@ footer{margin-top:64px;border-top:1px solid var(--line);background:var(--paper2)
       <div class="wallFrame">
         <div id="wall" aria-label="Scaled drawing of your wall with frames">
           <div class="centreLine" id="centreLine"><span id="centreLabel">centre 145 cm</span></div>
+          <svg class="sofa" id="sofaSvg" viewBox="0 0 220 86" aria-hidden="true"><path d="M28 86V42a14 14 0 0 1 14-14h136a14 14 0 0 1 14 14v44z" fill="#8a5a34"/><rect x="8" y="48" width="30" height="38" rx="10" fill="#75502e"/><rect x="182" y="48" width="30" height="38" rx="10" fill="#75502e"/><rect x="44" y="56" width="62" height="24" rx="7" fill="#9c6a3d"/><rect x="114" y="56" width="62" height="24" rx="7" fill="#9c6a3d"/></svg>
+        </div>
+        <div class="wallMeta"><span id="wallScaleNote">Drawn to scale: wall 300 × 270 cm</span><span>Dashed line = eye-level centre</span></div>
+      </div>
+      <div class="verdict ok" id="wallVerdict" role="status"></div>
+    </div>
+    <div class="rail">
+      <div class="panel reveal">
+        <h3>Wall size</h3>
+        <p class="helper">Measure the clear stretch of wall in centimetres. Centre height is where the middle of the arrangement sits — 145 cm (the 57-inch gallery rule) suits most rooms.</p>
+        <div class="grid3">
+          <div class="field"><label for="wallW">Wall width cm</label><input id="wallW" type="number" min="60" max="1200" step="1"></div>
+          <div class="field"><label for="wallH">Wall height cm</label><input id="wallH" type="number" min="120" max="600" step="1"></div>
+          <div class="field"><label for="centreH">Centre height cm</label><input id="centreH" type="number" min="60" max="300" step="1"><small>145 cm = 57 inches</small></div>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label for="gapRange">Gap between frames: <span id="gapVal">6</span> cm</label>
+          <input id="gapRange" type="range" min="4" max="10" step="0.5">
+          <small>4–6 cm feels tight and modern. 8–10 cm feels airy. Keep one gap everywhere.</small>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label>Arrangement style</label>
+          <div class="seg" id="modeSeg" role="group" aria-label="Arrangement style">
+            <button type="button" data-mode="row">Row</button>
+            <button type="button" data-mode="grid">Grid</button>
+            <button type="button" data-mode="salon">Salon</button>
+          </div>
+          <small id="modeNote"></small>
+        </div>
+      </div>
+      <div class="panel reveal">
+        <h3>Add frames</h3>
+        <p class="helper">Tap a standard size to add it. Sizes are the outer frame size, width × height in cm. Tap a frame on the wall to select it, then rotate or remove it.</p>
+        <div class="presets" id="presetBtns"></div>
+        <p class="helper" id="selInfo" style="margin:14px 0 0"></p>
+        <div class="rowBtns">
+          <button class="btn small ghost" id="rotateBtn" type="button">Rotate selected</button>
+          <button class="btn small ghost" id="removeBtn" type="button">Remove selected</button>
+          <button class="btn small danger" id="clearBtn" type="button">Clear wall</button>
+        </div>
+      </div>
+      <div class="panel reveal">
+        <h3>The numbers</h3>
+        <p class="helper">Coverage is how much of the wall the frames cover. Around 8–18% usually looks calm above a sofa; much more can feel crowded.</p>
+        <div class="stats">
+          <div class="stat"><b id="stCount">0</b><span>frames</span></div>
+          <div class="stat"><b id="stSize">0 × 0</b><span>arrangement cm</span></div>
+          <div class="stat"><b id="stCover">0%</b><span>wall coverage</span></div>
+          <div class="stat"><b id="stMargin">0 cm</b><span>left margin</span></div>
+        </div>
+      </div>
+      <div class="panel reveal">
+        <h3>Nail list — mark these first</h3>
+        <p class="helper">For each frame: measure across from the left edge of the wall, then up from the floor. The nail sits 4 cm below the top edge of the frame (where most hangers rest). Put painter's tape at each mark before drilling.</p>
+        <ul class="nailList" id="nailList"></ul>
+      </div>
+    </div>
+  </div>
+</div></section>
+<section id="print"><div class="wrap">
+  <div class="secHead reveal">
+    <p class="eyebrow">Step 2 · Print checker</p>
+    <h2>Will this photo print sharp?</h2>
+    <p>Spread a photo over a big print and each inch gets fewer pixels — that number is the DPI. 300 DPI is gallery-sharp up close; 150 DPI still looks good from a step back, how most wall art is seen.</p>
+  </div>
+  <div class="cards">
+    <div class="panel reveal">
+      <h3>Your photo and print size</h3>
+      <p class="helper">Find pixel size in your phone gallery's photo details. A typical phone photo is about 4032 × 3024 pixels.</p>
+      <div class="grid2">
+        <div class="field"><label for="pxW">Photo width px</label><input id="pxW" type="number" min="100" step="1"></div>
+        <div class="field"><label for="pxH">Photo height px</label><input id="pxH" type="number" min="100" step="1"></div>
