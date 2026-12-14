@@ -760,3 +760,80 @@ function planText(){
     lines.push("Frame "+(it.i+1)+" ("+it.w+" × "+it.h+" cm): across "+n1(it.nailX)+" cm, up "+n1(it.nailY)+" cm");
   });
   lines.push("Measure twice, drill once.");
+  return lines.join("\n");
+}
+$("#copyBtn").addEventListener("click",function(){
+  var text=planText();
+  function fallback(){
+    var out=$("#copyOut");out.hidden=false;out.value=text;
+    out.focus();out.select();
+    $("#copyMsg").textContent="Clipboard was not available, so the plan is shown below — copy it manually.";
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      $("#copyOut").hidden=true;
+      $("#copyMsg").textContent="Copied. Paste it into your notes or send it to your drill holder.";
+    }).catch(fallback);
+  }else fallback();
+});
+/* ---------- guides ---------- */
+var GUIDES=[
+ ["The 57-inch rule, explained","Galleries hang art so its centre sits 57 inches — about 145 cm — from the floor, roughly average eye level. For a group, treat the whole arrangement as one picture and put its centre at 145 cm. Above furniture, the sofa-gap rule below can matter more than exact eye level."],
+ ["Spacing that looks intentional","Keep one consistent gap between every frame: 4–6 cm for a tight, modern cluster, 8–10 cm for a calmer, airier wall. Mixed gaps are the main reason gallery walls look accidental. Lay frames on the floor first, or tape paper templates to the wall."],
+ ["Choosing a mat size","A mat (the flat border inside the frame) gives art breathing room and keeps it off the glass. 5 cm suits most prints; 7–10 cm makes small art feel grand in a big frame. Bottom-weighted mats — slightly wider at the bottom — look subtly more balanced."],
+ ["Glass vs acrylic","Real glass is clearer, scratch-resistant and cheaper, but heavy and breakable. Acrylic is light and safe for large frames, kids' rooms and rentals, though it scratches more easily and can hold static. Museum glass cuts reflections at a premium."],
+ ["Renting? No-drill options","Adhesive picture strips suit light frames on smooth paint — respect the weight rating and use more strips than you think. Picture ledges, leaning frames on shelves, and tension rods in alcoves all avoid holes. Always test adhesive in a hidden spot first."],
+ ["Cleaning frames and glass","Dust frames with a dry microfibre cloth. For glass, spray cleaner on the cloth, never directly on the frame, so liquid cannot seep under the edge and stain the mat. Keep art out of direct sun and steamy bathrooms to slow fading."]
+];
+(function(){
+  var wrap=$("#guideList");
+  GUIDES.forEach(function(g){
+    var div=document.createElement("div");div.className="guide";
+    div.innerHTML='<button type="button" aria-expanded="false"><span>'+g[0]+'</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><div class="guideBody"><p>'+g[1]+"</p></div>";
+    div.querySelector("button").addEventListener("click",function(){
+      var wasOpen=div.classList.contains("open");
+      $$("#guideList .guide").forEach(function(x){x.classList.remove("open");x.querySelector("button").setAttribute("aria-expanded","false")});
+      if(!wasOpen){div.classList.add("open");div.querySelector("button").setAttribute("aria-expanded","true")}
+    });
+    wrap.appendChild(div);
+  });
+})();
+/* ---------- inputs, erase, reveal ---------- */
+function bind(id,key,render){
+  var el=document.getElementById(id);if(!el)return;
+  function handler(){state[key]=el.type==="number"||el.type==="range"?num(el.value,state[key]):el.value;save();render()}
+  el.addEventListener("input",handler);el.addEventListener("change",handler);
+}
+function syncInputs(){
+  var map={wallW:"wallW",wallH:"wallH",centreH:"centre",gapRange:"gap",pxW:"pxW",pxH:"pxH",
+    artW:"artW",artH:"artH",matW:"matW",frameW:"frameW",qty:"qty",rateFrame:"rateFrame",
+    rateGlass:"rateGlass",rateMat:"rateMat",rateBack:"rateBack",hangH:"hangH",
+    hangCentre:"hangCentre",hangInset:"hangInset",sofaH:"sofaH"};
+  for(var id in map){var el=document.getElementById(id);if(el)el.value=state[map[id]]}
+  $("#printSize").value=state.printSize;
+}
+bind("wallW","wallW",renderWall);bind("wallH","wallH",renderWall);
+bind("centreH","centre",renderWall);bind("gapRange","gap",renderWall);
+bind("pxW","pxW",renderPrint);bind("pxH","pxH",renderPrint);
+$("#printSize").addEventListener("change",function(){state.printSize=this.value;save();renderPrint()});
+["artW","artH","matW","frameW","qty","rateFrame","rateGlass","rateMat","rateBack"].forEach(function(id){bind(id,id,renderCost)});
+["hangH","hangCentre","hangInset","sofaH"].forEach(function(id){bind(id,id,renderHang);document.getElementById(id).addEventListener("change",renderWall)});
+var eraseArmed=false;
+$("#eraseAll").addEventListener("click",function(){
+  if(!eraseArmed){eraseArmed=true;this.textContent="Tap again to erase everything";return}
+  eraseArmed=false;this.textContent="Erase all my data";
+  var seen=state.seen;state=defaults();state.seen=seen;coachStep=0;
+  save();syncInputs();renderAll();
+});
+function renderAll(){renderCoach();renderWall();renderPrint();renderCost();renderHang();renderChecks();renderSaved()}
+syncInputs();renderAll();
+if("IntersectionObserver" in window){
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}});
+  },{threshold:0.12});
+  $$(".reveal").forEach(function(el){io.observe(el)});
+}else{$$(".reveal").forEach(function(el){el.classList.add("in")})}
+})();
+</script>
+</body>
+</html>
