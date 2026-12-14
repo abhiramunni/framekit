@@ -370,3 +370,88 @@ footer{margin-top:64px;border-top:1px solid var(--line);background:var(--paper2)
   </div>
   <div class="cards">
     <div class="panel reveal">
+      <img class="flatlay" src="framekit-flatlay.webp" alt="Framing tools and pictures laid out on a table" loading="lazy" onerror="this.style.display='none'">
+      <h3>Your measurements</h3>
+      <p class="helper">Hanger inset is how far below the frame's top edge the wire or hook rests — 4 cm is typical. Measure yours if you can.</p>
+      <div class="grid2">
+        <div class="field"><label for="hangH">Frame height cm</label><input id="hangH" type="number" min="10" step="1"></div>
+        <div class="field"><label for="hangCentre">Desired centre cm</label><input id="hangCentre" type="number" min="60" step="1"></div>
+        <div class="field"><label for="hangInset">Hanger inset cm</label><input id="hangInset" type="number" min="0" step="0.5"></div>
+        <div class="field"><label for="sofaH">Sofa back height cm</label><input id="sofaH" type="number" min="0" step="1"><small>Floor to top of sofa back</small></div>
+      </div>
+      <div class="resultBox">
+        <div class="bigNum"><span id="nailHeight">176</span> <small>cm — nail height from floor</small></div>
+        <p id="hangNote"></p>
+      </div>
+      <div class="stats" style="margin-top:14px">
+        <div class="stat"><b id="topEdge">180 cm</b><span>top edge from floor</span></div>
+        <div class="stat"><b id="bottomEdge">110 cm</b><span>bottom edge from floor</span></div>
+        <div class="stat"><b id="sofaGap">25 cm</b><span>gap above sofa</span></div>
+        <div class="stat"><b id="sofaVerdict">Ideal</b><span>sofa gap verdict</span></div>
+      </div>
+    </div>
+    <div class="panel reveal">
+      <h3>Hanging checklist</h3>
+      <p class="helper">Work top to bottom. The tape outline step feels slow and saves every crooked hole.</p>
+      <p><b id="checkText">0 of 6 done</b></p>
+      <div class="progress" aria-hidden="true"><i id="checkBar"></i></div>
+      <div class="checkList" id="checkList"></div>
+    </div>
+  </div>
+</div></section>
+<section id="saved"><div class="wrap">
+  <div class="secHead reveal">
+    <p class="eyebrow">Keep it</p>
+    <h2>Saved walls</h2>
+    <p>Save the current wall — frames, style, gap and wall size — then load it back any time. Everything stays in this browser only; nothing is uploaded.</p>
+  </div>
+  <div class="cards">
+    <div class="panel reveal">
+      <h3>Save this wall</h3>
+      <p class="helper">Give it a name like "Living room, above sofa" so future-you knows which wall it is.</p>
+      <div class="field"><label for="saveName">Wall name</label><input id="saveName" type="text" maxlength="60" placeholder="Living room, above sofa"></div>
+      <div class="rowBtns">
+        <button class="btn small" id="saveBtn" type="button">Save current wall</button>
+        <button class="btn small ghost" id="removeSamples" type="button">Remove samples</button>
+      </div>
+      <p class="helper" id="saveMsg" style="margin:12px 0 0" role="status"></p>
+      <ul class="savedList" id="savedList"></ul>
+    </div>
+    <div class="panel reveal">
+      <h3>Copy the plan</h3>
+      <p class="helper">One tidy summary — sizes, margins and every nail position — to paste into notes or send to whoever is holding the drill.</p>
+      <div class="rowBtns" style="margin-top:0">
+        <button class="btn small" id="copyBtn" type="button">Copy plan summary</button>
+      </div>
+      <p class="helper" id="copyMsg" style="margin:12px 0 0" role="status"></p>
+      <textarea id="copyOut" hidden readonly aria-label="Plan summary text"></textarea>
+    </div>
+  </div>
+</div></section>
+<section id="guides"><div class="wrap">
+  <div class="secHead reveal">
+    <p class="eyebrow">Good to know</p>
+    <h2>Guides, in plain words</h2>
+    <p>Six short answers to the questions everyone asks halfway up a ladder.</p>
+  </div>
+  <div class="guides" id="guideList"></div>
+</div></section>
+<footer><div class="wrap footIn">
+  <div>
+    <p><b class="serif" style="font-size:1.15rem">FrameKit</b> — a free wall-planning studio. No account, no uploads: your plans live only in this browser.</p>
+    <p style="margin-top:8px">Measure twice, drill once. Sizes and prices here are planning estimates — confirm outer frame dimensions and final quotes with your framer, and check wall material (brick, concrete, drywall) before choosing fixings.</p>
+  </div>
+  <button class="btn danger small" id="eraseAll" type="button">Erase all my data</button>
+</div></footer>
+<script>
+(function(){
+"use strict";
+var KEY="framekit_v1";
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function defaults(){return{
+  seen:false,coachDone:false,
+  wallW:300,wallH:270,centre:145,gap:6,mode:"row",
+  frames:[{w:50,h:70},{w:40,h:50},{w:30,h:40},{w:30,h:40},{w:21,h:30}],
+  selected:0,
+  pxW:4032,pxH:3024,printSize:"30x40",
